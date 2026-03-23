@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <PropertyGroup>
+    <CythonSourceDir Condition="'$(CythonSourceDir)'==''">$(MSBuildProjectDirectory)\..\python_cython</CythonSourceDir>
+    <PythonRoot Condition="'$(PythonRoot)'==''">$(PYTHON_ROOT)</PythonRoot>
+    <PythonExe Condition="'$(PythonExe)'==''">$(PythonRoot)\python.exe</PythonExe>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PyxFiles Include="$(CythonSourceDir)\**\*.pyx" />
+    <PyFiles Include="$(CythonSourceDir)\**\*.py" />
+  </ItemGroup>
+
+  <Target Name="ListPythonAndCythonSources" BeforeTargets="BuildCythonExtension">
+    <Message Importance="high" Text="[Cython] %(PyxFiles.Identity)" Condition="'@(PyxFiles)' != ''" />
+    <Message Importance="high" Text="[Python] %(PyFiles.Identity)" Condition="'@(PyFiles)' != ''" />
+    <Warning Text="No .pyx under $(CythonSourceDir) — Cython build may do nothing." Condition="'@(PyxFiles)' == ''" />
+  </Target>
+
+  <Target Name="BuildCythonExtension" BeforeTargets="PrepareForBuild">
+    <Error Text="Python not found: $(PythonExe). Set PythonRoot or PYTHON_ROOT." Condition="!Exists('$(PythonExe)')" />
+    <Exec WorkingDirectory="$(CythonSourceDir)"
+          Command="&quot;$(PythonExe)&quot; setup.py build_ext --inplace" />
+  </Target>
+
+</Project>

@@ -1,0 +1,11 @@
+.vs/
+bin/
+obj/
+*.user
+*.pdb
+*.ilk
+*.pyd
+__pycache__/
+*.c
+python_cython/mylib.cpp
+build/
